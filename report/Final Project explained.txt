@@ -189,3 +189,81 @@ FIELD: sources
 {'type': 'array',
  'description': 'Source articles from which incident details were extracted.',
  'items': {'$ref': '#/$defs/source'}}
+
+Development of Incident Selection Program
+
+Created select_incidents.py to load the original dataset and filter healthcare incidents between 2020 and 2023.
+
+Variable		Value or purpose
+dataSet_file_path	Location of the original CSV file
+yearStart		Starting year (2020)
+yearend			Ending year (2023)
+sector			Healthcare
+original_dataset	All 4,070 incident records
+healthcare_dataset	The 670 filtered candidate records
+selectedIncidents	Stores verified eligible incidents.
+excludedIncidents	Stores excluded incidents and exclusion reasons.
+incidentsPerYear	Stores the required number of incidents per year (6).
+year			Represents the year currently being processed.
+yearlyCandidates	Stores candidates for the current year.
+candidate		Represents the individual incident being reviewed.
+selectedCount		Tracks the number of selected incidents for the current year.
+sourceUrls		Stores the available source URLs for an incident.
+sourceNumber		Numbers each available source.
+sourceUrl		Represents an individual URL being displayed.
+selectedIncidents	Eligible incidents and their supporting evidence
+excludedIncidents	Ineligible incidents and their exclusion reasons
+verificationLog		All completed incident verifications
+selectedCount		Number of eligible incidents selected for the current year
+selectedIncidentsPath	File path for selected incidents.
+exclusionLogPath	File path for excluded incidents.
+verificationLogPath	File path for all verification records.
+reviewedUuids		Stores the UUIDs of previously verified incidents.
+	
+
+Code				Purpose
+.dt.year			Extracts the year from the incident date.
+.apply()			Applies the hashing operation to every UUID.
+.encode("utf-8")		Converts the UUID string into bytes.
+hashlib.sha256()		Generates the SHA-256 hash.
+.hexdigest()			Returns the hash as a 64-character hexadecimal string.
+.sort_values()			Sorts the records in ascending order.
+.head(10)			Displays the first 10 sorted records for inspection.
+range(yearStart, yearEnd + 1)	Processes each year from 2020 through 2023.
+yearlyCandidates		Separates the candidates by year.
+selectedCount = 0		Resets the selection count at the beginning of each year.
+.to_dict("records")		Converts each record into a dictionary.
+sourceUrls			Retrieves the available sources for the current incident.
+break				Exits the current loop.
+input()				Allows the researcher to enter a response.
+.strip()			Removes unnecessary spaces.
+.upper()			Converts lowercase responses to uppercase.
+while True			Repeats the questions until valid, definite responses are entered.
+in ["Y", "N"]			Checks whether the response is Yes or No.
+ast.literal_eval()		Converts the source string into a Python list.
+enumerate()			Provides a number for each URL.
+start=1				Starts numbering at 1 instead of 0.
+sourceNumber			Represents the source number.
+sourceUrl			Represents the individual URL.
+\n				Creates a new line for readability.
+pd.DataFrame()			Converts the list of verification records into a table.
+.to_csv()			Saves the table as a CSV file.
+index=False			Prevents Pandas from adding an unnecessary index column.
+
+
+
+
+Understand the classification logic
+Ransomware confirmed	Healthcare delivery		Duplicate	Decision
+Y				Y			N		Selected
+N				Y			N		Excluded
+Y				N			N		Excluded
+Y				Y			Y		Excluded
+
+selectedIncidents.csv
+exclusionLog.csv
+verificationLog.csv
+selectedIncidentsPath = "data/processed/selectedIncidents.csv"
+exclusionLogPath = "data/processed/exclusionLog.csv"
+verificationLogPath = "data/processed/verificationLog.csv"
+

@@ -3,6 +3,30 @@ import hashlib
 import ast
 import os
 
+csvColumns = [
+    "uuid",
+    "victim",
+    "incidentYear",
+    "incident-date",
+    "sha256_hash",
+    "ransomwareConfirmed",
+    "healthcareConfirmed",
+    "duplicateIncident",
+    "evidenceUrls",
+    "supportingEvidence",
+    "exclusionReason"
+]
+
+
+def saveCsvSafely(records, filePath):
+    temporaryFilePath = filePath + ".tmp"
+
+    pd.DataFrame(records, columns=csvColumns).to_csv(
+        temporaryFilePath, index=False
+    )
+
+    os.replace(temporaryFilePath, filePath)
+
 dataSet_file_path = "data/raw/incidents.csv"
 selectedIncidentsPath = "data/processed/selectedIncidents.csv"
 exclusionLogPath = "data/processed/exclusionLog.csv"
@@ -66,9 +90,12 @@ if os.path.exists(verificationLogPath):
         if candidate["exclusionReason"] != ""
     ]
 
+    saveCsvSafely(selectedIncidents, selectedIncidentsPath)
+    saveCsvSafely(excludedIncidents, exclusionLogPath)
     print("\nPrevious verification records loaded.")
     print("Previously selected:", len(selectedIncidents))
     print("Previously excluded:", len(excludedIncidents))
+    
 
 reviewedUuids = {
     candidate["uuid"] for candidate in verificationLog
@@ -76,8 +103,8 @@ reviewedUuids = {
 for year in range(yearStart, yearEnd + 1):
 
     yearlyCandidates = sortedDataset[
-        sortedDataset["incidentYear"] == year
-    ]
+    sortedDataset["incidentYear"] == year
+    ] 
 
     selectedCount = sum(
         1 for candidate in selectedIncidents
@@ -128,9 +155,23 @@ for year in range(yearStart, yearEnd + 1):
 
             print("Please resolve uncertain or invalid responses before continuing.")
 
-        evidenceUrls = input("Enter supporting source URLs: ")
-        supportingEvidence = input("Enter supporting evidence: ")
+        
+        while True:
+            evidenceUrls = input("Enter supporting source URLs: ").strip()
 
+            if evidenceUrls.startswith(("https://", "http://")):
+                break
+
+            print("Please enter a valid source URL.")
+
+        while True:
+            supportingEvidence = input("Enter supporting evidence: ").strip()
+
+            if supportingEvidence:
+                break
+
+            print("Supporting evidence cannot be empty.")
+        
         print("\nVerification responses:")
         print("Ransomware confirmed:", ransomwareConfirmed)
         print("Healthcare delivery confirmed:", healthcareConfirmed)
@@ -178,16 +219,38 @@ for year in range(yearStart, yearEnd + 1):
 
             print("\nIncident excluded.")
             print("Reason:", exclusionReason)
-            pd.DataFrame(selectedIncidents).to_csv(
-            selectedIncidentsPath, index=False
-        )
+        saveCsvSafely(verificationLog, verificationLogPath)
 
-        pd.DataFrame(excludedIncidents).to_csv(
-            exclusionLogPath, index=False
-        )
+        saveCsvSafely(selectedIncidents, selectedIncidentsPath)
 
-        pd.DataFrame(verificationLog).to_csv(
-            verificationLogPath, index=False
-        )
+        saveCsvSafely(excludedIncidents, exclusionLogPath)
 
         print("\nVerification results saved successfully.")
+totalRequiredIncidents = (yearEnd - yearStart + 1) * incidentsPerYear
+totalSelectedIncidents = len(selectedIncidents)
+
+print("\n========================================")
+print("Final Incident Selection Summary")
+print("========================================")
+
+for year in range(yearStart, yearEnd + 1):
+    selectedCount = sum(
+        1 for candidate in selectedIncidents
+        if candidate["incidentYear"] == year
+    )
+
+    print(f"{year}: {selectedCount} of {incidentsPerYear} incidents selected")
+
+print("\nTotal required incidents:", totalRequiredIncidents)
+print("Total selected incidents:", totalSelectedIncidents)
+
+if totalSelectedIncidents == totalRequiredIncidents and all(
+    sum(1 for candidate in selectedIncidents
+        if candidate["incidentYear"] == year) == incidentsPerYear
+    for year in range(yearStart, yearEnd + 1)
+):
+    print("\nIncident selection completed successfully.")
+else:
+    print("\nWarning: Required incident selection is incomplete or incorrect.")
+
+print("========================================")

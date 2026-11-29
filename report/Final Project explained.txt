@@ -219,6 +219,12 @@ selectedIncidentsPath	File path for selected incidents.
 exclusionLogPath	File path for excluded incidents.
 verificationLogPath	File path for all verification records.
 reviewedUuids		Stores the UUIDs of previously verified incidents.
+totalRequiredIncidents	Stores the total number of required incidents (24).
+totalSelectedIncidents	Stores the actual number of selected incidents.
+saveCsvSafely		Saves a CSV through a temporary file before replacing the original. (a function)
+records			Contains the records to be saved. (a parameter)
+filePath		Identifies the destination CSV file. (a parameter)
+temporaryFilePath	Stores the temporary file location.
 	
 
 Code				Purpose
@@ -249,6 +255,21 @@ sourceUrl			Represents the individual URL.
 pd.DataFrame()			Converts the list of verification records into a table.
 .to_csv()			Saves the table as a CSV file.
 index=False			Prevents Pandas from adding an unnecessary index column.
+while True:			Repeats the question until acceptable input is entered.
+.strip()			Removes unnecessary spaces.
+.startswith()			Checks whether the input begins with HTTP or HTTPS.
+if supportingEvidence:		Checks whether evidence has been entered.
+break				Exits the validation loop.
+totalRequiredIncidents		Calculates the required 24 incidents.
+totalSelectedIncidents		Counts all selected incidents.
+for year in range(...)		Reviews each of the four years.
+selectedCount			Counts selected incidents for each year.
+all(...)			Confirms that every year has exactly six selected incidents.
+if/else				Reports successful or incomplete selection.
+def saveCsvSafely(records, filePath):	Defines a reusable saving function.
+temporaryFilePath = filePath + ".tmp"	Creates a temporary filename.
+pd.DataFrame(records).to_csv(...)	Writes the records to the temporary file.
+os.replace(...)				Replaces the original file after the temporary file has been written successfully.
 
 
 

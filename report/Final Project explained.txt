@@ -1,14 +1,14 @@
 CIS 5370 – Project Command Log
 
-Step 1: GitHub Repository Setup
+Section 1 – GitHub Repository Setup
 
 Created a GitHub repository to store and share the project files with team members.
 
 Created folders for the original dataset, processed data, Python scripts, incident coding, analysis results, and final report.
 
-Identified the need to configure .gitignore to prevent the original dataset files from being uploaded to GitHub.
+Configured .gitignore to exclude CSV, ZIP and JSON files in data/raw/ from GitHub. The repository folder structure and exclusion rules were committed and pushed to GitHub.
 
-Step 2: Dataset Preparation
+Section 2 – Dataset Preparation
 
 Dataset: The Ransomware Decade, Version 1.0.0
 
@@ -22,7 +22,7 @@ incidents.zip
 
 schema.json
 
-Command: Inspect the Dataset
+Initial dataset inspection
 
 python -c "import pandas as pd; df = pd.read_csv('data/raw/incidents.csv'); print('Rows:', len(df)); print('Columns:', df.columns.tolist()); print(df.head(3).to_string(index=False))"
 
@@ -42,12 +42,11 @@ df.head(3) — Displays the first three incident records.
 
 to_string(index=False) — Prints those records without the DataFrame row index.
 
-
-Command to install pandas
+Pandas installation
 python -m pip install pandas
 Pandas is used to load, filter, and analyze the ransomware dataset.
 
-To make the output more readable, limiting the out to to only the relevant columns
+The output is limited to the relevant columns to improve readability.
 
 python -c "import pandas as pd; df=pd.read_csv('data/raw/incidents.csv'); print(df[['uuid','victim','sector','incident-date','payment-outcome']].head(10).to_string(index=False))"
 
@@ -65,13 +64,10 @@ c95e8b1f-2622-5d7d-8724-709acffecab3           Hardin County School System Educa
 4fd79dbf-192c-508c-b029-133acd43f5f6                        The Brown Firm       Other    2016-02-15            Paid
 24800bb8-44c3-5189-8109-51988c6d2d05       Whanganui District Health Board  Healthcare    2016-02-23         Refused
 
-
-Count healthcare incidents from 2020–2023
-Determine how many healthcare ransomware incident records exist for each year between 2020 and 2023.
-
+Healthcare incident counts, 2020–2023
+This command counts records classified as Healthcare for each year between 2020 and 2023.
 
 python -c "import pandas as pd; df=pd.read_csv('data/raw/incidents.csv'); df['incident-date']=pd.to_datetime(df['incident-date'],errors='coerce'); h=df[(df['sector']=='Healthcare') & (df['incident-date'].dt.year.between(2020,2023))]; print(h['incident-date'].dt.year.value_counts().sort_index()); print('Total candidates:',len(h))"
-
 
 Output:
 
@@ -83,7 +79,9 @@ incident-date
 Name: count, dtype: int64
 Total candidates: 670
 
-Inspecting dataset Schema
+These are preliminary candidates, not verified eligible incidents.
+
+Dataset schema inspection
 
 python -c "import json; data=json.load(open('data/raw/schema.json',encoding='utf-8')); print('Schema sections:',list(data.keys()))"
 
@@ -91,38 +89,38 @@ Output:
 
 Schema sections: ['$schema', 'title', 'type', 'properties', 'required', 'additionalProperties', '$defs']
 
-Output meaning: The shema consist of 7 main sections
+Output meaning: The schema contains seven main sections.
 
-Section			Meaning
-$schema			JSON Schema standard being used
-title			Name or title of the schema
-type			Expected type of the data
-properties		Definitions of the dataset fields
-required		Fields that must be present
-additionalProperties	Whether fields outside those defined are allowed
+Section         Meaning
+$schema         JSON Schema standard being used
+title           Name or title of the schema
+type            Expected type of the data
+properties      Definitions of the dataset fields
+required        Fields that must be present
+additionalProperties    Whether fields outside those defined are allowed
 
-$defs			Reusable definitions referenced elsewhere in the schema
+$defs           Reusable definitions referenced elsewhere in the schema
 
-To identify the main scheme defined in the schema and also determine fields at are mandetory
+This command identifies the main properties defined in the schema and determines which fields are mandatory.
 
 python -c "import json; d=json.load(open('data/raw/schema.json',encoding='utf-8')); print('Properties:',list(d['properties'].keys())); print('Required:',d.get('required',[]))"
 
 Properties: ['uuid', 'victim', 'sector', 'attacker', 'incident-date', 'attack-vector', 'attacker-action', 'victim-action', 'impact', 'affected-data', 'indirect-victim', 'timeline', 'sources', 'ransomware.live-url']
 Required: ['uuid', 'victim', 'sector', 'attacker', 'incident-date', 'sources']
 
-The output shows that the dataset defines 14 main properties and las 6 required fields
+The output shows that the schema defines 14 properties, six of which are required.
 
 Output:
 
-Field		Meaning
-uuid		Unique incident identifier
-victim		Organization affected
-sector		Industry classification
-attacker	Recorded attacker information
-incident-date	Incident date
-sources		Supporting evidence URLs
+Field       Meaning
+uuid        Unique incident identifier
+victim      Organization affected
+sector      Industry classification
+attacker    Recorded attacker information
+incident-date   Incident date
+sources     Source article records (JSON)
 
-Command to determinehow the schema defines incident dates
+Inspection of the incident date definition
 
 python -c "import json,pprint; d=json.load(open('data/raw/schema.json',encoding='utf-8')); pprint.pp(d['properties']['incident-date'])"
 
@@ -132,16 +130,14 @@ Output:
  'format': 'date',
  'description': 'Date on which the the incident occurred or began.'}
 
-Property	Value					Meaning
-type		string					The date is stored as text
-format		date					The expected format is YYYY-MM-DD
-description	Date incident occurred or began		Identifies when the attack occurred or started
+Property    Value                   Meaning
+type        string                  The date is stored as text
+format      date                    The expected format is YYYY-MM-DD
+description Date incident occurred or began     Identifies when the attack occurred or started
 
-
-Command to check for missing value in the fields of consequence
+Missing-value inspection
 
 python -c "import pandas as pd; df=pd.read_csv('data/raw/incidents.csv'); df['incident-date']=pd.to_datetime(df['incident-date'],errors='coerce'); h=df[(df['sector']=='Healthcare') & (df['incident-date'].dt.year.between(2020,2023))]; print(h[['uuid','victim','sector','incident-date','sources']].isna().sum())"
-
 
 Output:
 
@@ -152,16 +148,16 @@ incident-date    0
 sources          0
 dtype: int64
 
-This suggests that none of the 670 healthcare records have missing values in the five fields checked. However, this does not mean that all the information in these fields is necessarily complete or accurate.
+No missing values were detected in the five fields checked among the 670 filtered candidates. Missing or invalid dates and missing sectors may already have been excluded by filtering. This check does not establish the accuracy or completeness of the original dataset.
 
-Follow up check to ensure no missing value
+Additional check for empty source lists
 
-C:\Users\pgree\Projects\CIS5370-Ransomware-Disruption-Recovery>python -c "import pandas as pd; df=pd.read_csv('data/raw/incidents.csv'); df['incident-date']=pd.to_datetime(df['incident-date'],errors='coerce'); h=df[(df['sector']=='Healthcare') & (df['incident-date'].dt.year.between(2020,2023))]; print('Total candidates:',len(h)); print('Empty source lists:',h['sources'].fillna('').str.strip().isin(['[]','']).sum())"
+python -c "import pandas as pd; df=pd.read_csv('data/raw/incidents.csv'); df['incident-date']=pd.to_datetime(df['incident-date'],errors='coerce'); h=df[(df['sector']=='Healthcare') & (df['incident-date'].dt.year.between(2020,2023))]; print('Total candidates:',len(h)); print('Empty source lists:',h['sources'].fillna('').str.strip().isin(['[]','']).sum())"
 
 Total candidates: 670
 Empty source lists: 0
 
-The output shows that all 670 healthcare records contain a value in the sources field and none have an empty source list. The sources will still need to be reviewed to confirm the incidents.
+All 670 filtered records contain a value in the sources field, and none match the empty-list or blank-string conditions checked. The presence of source entries does not establish incident eligibility.
 
 python -c "import json,pprint; d=json.load(open('data/raw/schema.json',encoding='utf-8')); [(print('\nFIELD:',k),pprint.pp(d['properties'][k])) for k in ['uuid','sector','sources']]"
 
@@ -190,96 +186,90 @@ FIELD: sources
  'description': 'Source articles from which incident details were extracted.',
  'items': {'$ref': '#/$defs/source'}}
 
-Development of Incident Selection Program
+Section 3 – Development of Incident Selection Program
 
 Created select_incidents.py to load the original dataset and filter healthcare incidents between 2020 and 2023.
 
-Variable		Value or purpose
-dataSet_file_path	Location of the original CSV file
-yearStart		Starting year (2020)
-yearend			Ending year (2023)
-sector			Healthcare
-original_dataset	All 4,070 incident records
-healthcare_dataset	The 670 filtered candidate records
-selectedIncidents	Stores verified eligible incidents.
-excludedIncidents	Stores excluded incidents and exclusion reasons.
-incidentsPerYear	Stores the required number of incidents per year (6).
-year			Represents the year currently being processed.
-yearlyCandidates	Stores candidates for the current year.
-candidate		Represents the individual incident being reviewed.
-selectedCount		Tracks the number of selected incidents for the current year.
-sourceUrls		Stores the available source URLs for an incident.
-sourceNumber		Numbers each available source.
-sourceUrl		Represents an individual URL being displayed.
-selectedIncidents	Eligible incidents and their supporting evidence
-excludedIncidents	Ineligible incidents and their exclusion reasons
-verificationLog		All completed incident verifications
-selectedCount		Number of eligible incidents selected for the current year
-selectedIncidentsPath	File path for selected incidents.
-exclusionLogPath	File path for excluded incidents.
-verificationLogPath	File path for all verification records.
-reviewedUuids		Stores the UUIDs of previously verified incidents.
-totalRequiredIncidents	Stores the total number of required incidents (24).
-totalSelectedIncidents	Stores the actual number of selected incidents.
-saveCsvSafely		Saves a CSV through a temporary file before replacing the original. (a function)
-records			Contains the records to be saved. (a parameter)
-filePath		Identifies the destination CSV file. (a parameter)
-temporaryFilePath	Stores the temporary file location.
-	
+Variable        Value or purpose
+dataSet_file_path   Location of the original CSV file
+yearStart       Starting year (2020)
+yearEnd         Ending year (2023)
+sector          Healthcare
+original_dataset    All 4,070 incident records
+healthcare_dataset  The 670 filtered candidate records
+selectedIncidents   Stores verified eligible incidents.
+excludedIncidents   Stores excluded incidents and exclusion reasons.
+incidentsPerYear    Stores the required number of incidents per year (6).
+year            Represents the year currently being processed.
+yearlyCandidates    Stores candidates for the current year.
+candidate       Represents the individual incident being reviewed.
+selectedCount       Tracks the number of selected incidents for the current year.
+sourceUrls      Stores the available source URLs for an incident.
+sourceNumber        Numbers each available source.
+sourceUrl       Represents an individual URL being displayed.
+verificationLog     All completed incident verifications
+selectedIncidentsPath   File path for selected incidents.
+exclusionLogPath    File path for excluded incidents.
+verificationLogPath File path for all verification records.
+reviewedUuids       Stores the UUIDs of previously verified incidents.
+totalRequiredIncidents  Stores the total number of required incidents (24).
+totalSelectedIncidents  Stores the actual number of selected incidents.
+saveCsvSafely       Saves a CSV through a temporary file before replacing the original. (a function)
+records         Contains the records to be saved. (a parameter)
+filePath        Identifies the destination CSV file. (a parameter)
+temporaryFilePath   Stores the temporary file location.
+csvColumns          Defines the 11 output CSV columns.
 
-Code				Purpose
-.dt.year			Extracts the year from the incident date.
-.apply()			Applies the hashing operation to every UUID.
-.encode("utf-8")		Converts the UUID string into bytes.
-hashlib.sha256()		Generates the SHA-256 hash.
-.hexdigest()			Returns the hash as a 64-character hexadecimal string.
-.sort_values()			Sorts the records in ascending order.
-.head(10)			Displays the first 10 sorted records for inspection.
-range(yearStart, yearEnd + 1)	Processes each year from 2020 through 2023.
-yearlyCandidates		Separates the candidates by year.
-selectedCount = 0		Resets the selection count at the beginning of each year.
-.to_dict("records")		Converts each record into a dictionary.
-sourceUrls			Retrieves the available sources for the current incident.
-break				Exits the current loop.
-input()				Allows the researcher to enter a response.
-.strip()			Removes unnecessary spaces.
-.upper()			Converts lowercase responses to uppercase.
-while True			Repeats the questions until valid, definite responses are entered.
-in ["Y", "N"]			Checks whether the response is Yes or No.
-ast.literal_eval()		Converts the source string into a Python list.
-enumerate()			Provides a number for each URL.
-start=1				Starts numbering at 1 instead of 0.
-sourceNumber			Represents the source number.
-sourceUrl			Represents the individual URL.
-\n				Creates a new line for readability.
-pd.DataFrame()			Converts the list of verification records into a table.
-.to_csv()			Saves the table as a CSV file.
-index=False			Prevents Pandas from adding an unnecessary index column.
-while True:			Repeats the question until acceptable input is entered.
-.strip()			Removes unnecessary spaces.
-.startswith()			Checks whether the input begins with HTTP or HTTPS.
-if supportingEvidence:		Checks whether evidence has been entered.
-break				Exits the validation loop.
-totalRequiredIncidents		Calculates the required 24 incidents.
-totalSelectedIncidents		Counts all selected incidents.
-for year in range(...)		Reviews each of the four years.
-selectedCount			Counts selected incidents for each year.
-all(...)			Confirms that every year has exactly six selected incidents.
-if/else				Reports successful or incomplete selection.
-def saveCsvSafely(records, filePath):	Defines a reusable saving function.
-temporaryFilePath = filePath + ".tmp"	Creates a temporary filename.
-pd.DataFrame(records).to_csv(...)	Writes the records to the temporary file.
-os.replace(...)				Replaces the original file after the temporary file has been written successfully.
+Code                Purpose
+.dt.year            Extracts the year from the incident date.
+.apply()            Applies the hashing operation to every UUID.
+.encode("utf-8")        Converts the UUID string into bytes.
+hashlib.sha256()        Generates the SHA-256 hash.
+.hexdigest()            Returns the hash as a 64-character hexadecimal string.
+.sort_values()          Sorts the records in ascending order.
+.head(10)           Displays the first 10 sorted records for inspection.
+range(yearStart, yearEnd + 1)   Processes each year from 2020 through 2023.
+yearlyCandidates        Separates the candidates by year.
+selectedCount       Counts previously selected incidents at the beginning of each year and increases after each new selection.
+.to_dict("records")     Converts each record into a dictionary.
+sourceUrls          Retrieves the available sources for the current incident.
+break               Exits the current loop.
+input()             Allows the researcher to enter a response.
+.strip()            Removes unnecessary spaces.
+.upper()            Converts lowercase responses to uppercase.
+while True          Repeats the questions until valid, definite responses are entered.
+in ["Y", "N"]           Checks whether the response is Yes or No.
+ast.literal_eval()      Converts the source string into a Python list.
+enumerate()         Provides a number for each URL.
+start=1             Starts numbering at 1 instead of 0.
+sourceNumber            Represents the source number.
+sourceUrl           Represents the individual URL.
+\n              Creates a new line for readability.
+pd.DataFrame()          Converts the list of verification records into a table.
+.to_csv()           Saves the table as a CSV file.
+index=False         Prevents Pandas from adding an unnecessary index column.
+while True:         Repeats the question until acceptable input is entered.
+.strip()            Removes unnecessary spaces.
+.startswith()           Checks whether the input begins with HTTP or HTTPS.
+if supportingEvidence:      Checks whether evidence has been entered.
+break               Exits the validation loop.
+totalRequiredIncidents      Calculates the required 24 incidents.
+totalSelectedIncidents      Counts all selected incidents.
+for year in range(...)      Reviews each of the four years.
+selectedCount           Counts selected incidents for each year.
+all(...)            Confirms that every year has exactly six selected incidents.
+if/else             Reports successful or incomplete selection.
+def saveCsvSafely(records, filePath):   Defines a reusable saving function.
+temporaryFilePath = filePath + ".tmp"   Creates a temporary filename.
+pd.DataFrame(records, columns=csvColumns).to_csv(...)   Writes the records to the temporary file.
+os.replace(...)             Replaces the original file after the temporary file has been written successfully.
 
-
-
-
-Understand the classification logic
-Ransomware confirmed	Healthcare delivery		Duplicate	Decision
-Y				Y			N		Selected
-N				Y			N		Excluded
-Y				N			N		Excluded
-Y				Y			Y		Excluded
+Incident classification logic
+Ransomware confirmed    Healthcare delivery     Duplicate   Decision
+Y               Y           N       Selected
+N               Y           N       Excluded
+Y               N           N       Excluded
+Y               Y           Y       Excluded
 
 selectedIncidents.csv
 exclusionLog.csv
@@ -288,3 +278,137 @@ selectedIncidentsPath = "data/processed/selectedIncidents.csv"
 exclusionLogPath = "data/processed/exclusionLog.csv"
 verificationLogPath = "data/processed/verificationLog.csv"
 
+Completion and Testing of the Incident Selection Script
+
+The script sorts candidates within each year by the SHA-256 hash of their UUIDs, with the UUID used as a tie-breaker. Candidates are reviewed in order until six eligible incidents are selected for each year. Uncertain responses require resolution before proceeding. Source URLs and supporting evidence are recorded for each decision. The URL check verifies the HTTP or HTTPS prefix only; it does not establish source validity.
+
+The verification log is saved first and serves as the basis for reconstructing the selected and excluded incident files. The saveCsvSafely function writes to a temporary file before replacing the destination. The csvColumns variable preserves column headers even when no records are available.
+
+Testing commands and results:
+
+python -m py_compile scripts/select_incidents.py
+Result: No syntax errors were reported.
+
+The resume test successfully loaded previous verification records and skipped previously reviewed UUIDs. The recovery test reconstructed missing selected and excluded CSV files from the verification log. A test using empty records produced a CSV with zero rows and 11 columns. A reduced selection target of two incidents per year produced eight test selections, and an incomplete-selection test produced the expected warning.
+
+The final target was restored to six incidents per year. All temporary test records and backup files were removed. The data/processed directory contained only .gitkeep after cleanup. The completed selection script and project documentation were committed and pushed to GitHub (commit b4d03a9).
+
+All selection and exclusion decisions recorded during these tests used test responses rather than verified research evidence.
+
+Section 4 – Incident Analysis Script Development
+
+Script: analyze_incidents.py
+
+File                            Purpose
+selectedIncidents.csv                   Stores verified incidents, with a target of 24.
+incidents.zip                       Contains detailed incident records.
+schema.json                     Defines the dataset structure.
+
+Part 1 – Inspection of the Detailed Incident Dataset
+
+The first step examines the structure of the incidents.zip file. The Python zipfile library is used to inspect the contents of the archive without extracting the files. The first 10 entries are displayed to determine how the incident records are named and organized.
+
+Command used: python -c "import zipfile; print(zipfile.ZipFile('data/raw/incidents.zip').namelist()[:10])"
+The first ten entries show individual JSON files stored inside an incidents directory, with filenames based on UUIDs. The UUID from selectedIncidents.csv can therefore be used to locate the corresponding detailed JSON record directly.
+
+The next step determines whether the number of JSON files in the ZIP archive matches the number of records in the original CSV dataset.
+Command used: python -c "import zipfile; print('Total JSON records:', sum(name.endswith('.json') for name in zipfile.ZipFile('data/raw/incidents.zip').namelist()))"
+The output confirms that the ZIP archive contains 4,070 JSON files, which matches the 4,070 incident records in the original CSV dataset. Matching counts do not establish a one-to-one UUID match.
+
+Four fields of particular relevance to the analysis:
+Field                       Purpose
+impact                      Information about the consequences of the ransomware attack.
+timeline                    Dates associated with the attack and recovery.
+victim-action                   Actions taken by the organization in response to the attack.
+sources                     References supporting the incident information.
+
+The next step examines the structure of an individual JSON record using the UUID for Sky Lakes Medical Center. The Python json library is used together with the zipfile library to read the record directly from the archive.
+Command used: python -c "import zipfile, json; print(list(json.loads(zipfile.ZipFile('data/raw/incidents.zip').read('incidents/0d33d1d1-93b3-5718-a636-1ad3d624c3b1.json')).keys()))"
+The output confirms that this JSON record contains 13 main fields. The fields of particular interest are impact, timeline, victim-action and sources. These fields support the analysis of operational disruptions, patient care impacts, recovery actions and supporting evidence.
+
+The next step examines the structure of the impact field to determine how incident consequences and supporting evidence are organized. The pprint library is used to display the nested JSON information in a readable format.
+Command used: python -c "import zipfile, json, pprint; pprint.pp(json.loads(zipfile.ZipFile('data/raw/incidents.zip').read('incidents/0d33d1d1-93b3-5718-a636-1ad3d624c3b1.json'))['impact'])"
+The output confirms that the impact field contains categories, subcategories and supporting evidence. The Sky Lakes Medical Center record contains three main impact categories: Financial Loss, Operational Impact, and Personal or Societal Impact.
+The evidence includes source URLs, validation status, reasons for classification and supporting text. These fields provide evidence of operational disruptions and patient care impacts. The output also contains evidence entries that were not validated by the dataset. The dataset validation flags alone do not establish that the evidence confirms an impact for the specific organization.
+
+The next step examines the timeline field to determine how the dates associated with each ransomware incident are recorded.
+Command used: python -c "import zipfile, json, pprint; pprint.pp(json.loads(zipfile.ZipFile('data/raw/incidents.zip').read('incidents/0d33d1d1-93b3-5718-a636-1ad3d624c3b1.json'))['timeline'])"
+
+The output confirms that the timeline field contains event names, dates, aggregation methods and supporting evidence. The Sky Lakes Medical Center record contains three timeline events: Attack Disclosure, Attack Discovery and Ransomware Attack.
+The output also shows conflicting dates from different sources. Additionally, no partial or full recovery dates are recorded in this timeline. Missing and conflicting dates limit the calculation of reliable recovery durations.
+
+The next step examines the victim-action field to determine how the actions taken by organizations in response to ransomware attacks are recorded.
+
+Command used: python -c "import zipfile, json, pprint; pprint.pp(json.loads(zipfile.ZipFile('data/raw/incidents.zip').read('incidents/0d33d1d1-93b3-5718-a636-1ad3d624c3b1.json'))['victim-action'])"
+
+The output confirms that the victim-action field contains categories, subcategories and supporting evidence. The Sky Lakes Medical Center record contains four main categories: Damage Control, External Communication, Ransom Payment, and Restoration & Recovery. This information helps identify the actions taken to maintain operations and restore affected systems. The evidence includes planned recovery activities, which do not establish that recovery was completed.
+
+The final step in the dataset inspection examines the sources field and its corresponding schema definition.
+
+Commands used:
+
+python -c "import zipfile, json, pprint; pprint.pp(json.loads(zipfile.ZipFile('data/raw/incidents.zip').read('incidents/0d33d1d1-93b3-5718-a636-1ad3d624c3b1.json'))['sources'][:1])"
+python -c "import json, pprint; pprint.pp(json.load(open('data/raw/schema.json',encoding='utf-8'))['$defs']['source'])"
+The output confirms that each source is required to contain five fields: url, victims, attackers, date-published and content.
+The availability of article text within the JSON records can reduce the need to access external websites during verification and analysis. The presence of article text does not establish its relevance or accuracy.
+This completes the preliminary inspection of the detailed incident dataset. Sky Lakes Medical Center was used as an inspection example, not as a verified selection.
+
+File							Purpose
+data/processed/selectedIncidents.csv			Input from the first script
+data/raw/incidents.zip					Detailed incident information
+coding/incidentCoding.csv				Manual evidence classification
+data/processed/incidentAnalysis.csv			Extracted dataset information
+data/processed/incidentEvidence.csv			Supporting evidence for manual review
+results/tables/impactSummary.csv			Verified impact and recovery action summary
+results/tables/recoverySummary.csv			Verified recovery dates and durations
+
+
+Comprehensive Functional Testing
+
+An isolated testing directory named scriptTest was created to separate temporary test records from the original project data.
+
+The incident analysis script, incidents.csv and incidents.zip were copied into the testing directory.
+
+Test dataset preparation
+
+A temporary dataset containing 24 healthcare incident records was generated, consisting of six incidents from each year between 2020 and 2023. Artificial verification responses and supporting evidence were assigned to the records for testing purposes.
+
+Incident information extraction
+
+The initial execution of analyze_incidents.py produced the following results:
+
+Incidents analyzed: 24
+
+Evidence records extracted: 278
+
+Manual coding records generated: 384
+
+Recovery duration and impact calculations
+
+Temporary classifications and recovery dates were assigned to the manual coding records.
+
+The calculated partial recovery duration was 10 days, while the full recovery duration was 30 days for all 24 test incidents.
+
+The annual impact analysis generated 44 summary records. Each category initially contained six reported incidents per year, representing 100%.
+
+Missing and conflicting information
+
+The temporary classifications were modified to include missing recovery dates, conflicting recovery dates, reported absent classifications and not reported classifications.
+
+The subsequent execution produced 23 available partial recovery durations and 22 available full recovery durations.
+
+The manual operation category for 2020 produced the following results:
+
+Total incidents: 6
+
+Reported: 4
+
+Reported absent: 1
+
+Not reported: 1
+
+Reported percentage: 66.67%
+
+The results matched the expected calculations. Missing and conflicting recovery dates were excluded from the affected duration calculations.
+
+All planned functional tests completed successfully. The temporary classifications and recovery dates were used exclusively to evaluate script functionality and do not represent actual research findings.

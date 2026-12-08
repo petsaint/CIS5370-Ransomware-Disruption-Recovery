@@ -574,3 +574,23 @@ Test 6 verified that the application terminated correctly when the exit option w
 
 All six preliminary functional tests passed. Complete end-to-end testing will be conducted using the actual research data after incident selection and manual evidence classification are completed.
 
+
+Column	Field		Expected 					input
+A	uuid		Automatically populated. 			Do not change.
+B	victim		Automatically populated. 			Do not change.
+C	incidentYear	Automatically populated. 			Do not change.
+D	category	Automatically populated. 			Do not change.
+E	status		Reported, Reported Absent, or Not Reported
+F	eventDate	Date in YYYY-MM-DD format, if known and applicable.
+G	sourceUrl	Valid URL beginning with https:// or http://.
+H	supportingEvidence	Text supporting the research finding.
+I	reviewer	Name of the researcher.
+J	notes		Additional explanation. Mandatory for Not Reported.
+
+Requirements based on status
+Field			Reported	Reported Absent	Not Reported
+eventDate		If applicable and known	Optional	Leave blank
+sourceUrl		Required	Required	Optional
+supportingEvidence	Required	Required	Optional
+reviewer		Required	Required	Required
+notes			Optional	Optional	Required

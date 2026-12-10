@@ -1,0 +1,45 @@
+incidentYear,category,totalIncidents,reported,reportedAbsent,notReported,reportedPercentage
+2020,Manual Operation,6,4,0,2,66.67
+2020,Production Halt,6,0,0,6,0.0
+2020,Service Disruption,6,6,0,0,100.0
+2020,Service Diversion,6,0,0,6,0.0
+2020,Patient Care Disruption,6,2,0,4,33.33
+2020,System Isolation,6,2,0,4,33.33
+2020,Restoration from Backups,6,1,0,5,16.67
+2020,System Rebuild,6,2,0,4,33.33
+2020,Technical Restoration,6,2,0,4,33.33
+2020,Clinical Operations Resumed,6,1,0,5,16.67
+2020,Continuing Limitations,6,4,0,2,66.67
+2021,Manual Operation,6,1,0,5,16.67
+2021,Production Halt,6,0,0,6,0.0
+2021,Service Disruption,6,5,0,1,83.33
+2021,Service Diversion,6,0,0,6,0.0
+2021,Patient Care Disruption,6,1,2,3,16.67
+2021,System Isolation,6,1,0,5,16.67
+2021,Restoration from Backups,6,0,0,6,0.0
+2021,System Rebuild,6,0,0,6,0.0
+2021,Technical Restoration,6,0,0,6,0.0
+2021,Clinical Operations Resumed,6,1,0,5,16.67
+2021,Continuing Limitations,6,0,0,6,0.0
+2022,Manual Operation,6,1,0,5,16.67
+2022,Production Halt,6,0,0,6,0.0
+2022,Service Disruption,6,4,0,2,66.67
+2022,Service Diversion,6,1,0,5,16.67
+2022,Patient Care Disruption,6,2,1,3,33.33
+2022,System Isolation,6,2,0,4,33.33
+2022,Restoration from Backups,6,0,0,6,0.0
+2022,System Rebuild,6,0,0,6,0.0
+2022,Technical Restoration,6,1,0,5,16.67
+2022,Clinical Operations Resumed,6,1,0,5,16.67
+2022,Continuing Limitations,6,3,0,3,50.0
+2023,Manual Operation,6,1,0,5,16.67
+2023,Production Halt,6,0,0,6,0.0
+2023,Service Disruption,6,3,0,3,50.0
+2023,Service Diversion,6,2,0,4,33.33
+2023,Patient Care Disruption,6,2,0,4,33.33
+2023,System Isolation,6,2,0,4,33.33
+2023,Restoration from Backups,6,1,0,5,16.67
+2023,System Rebuild,6,0,0,6,0.0
+2023,Technical Restoration,6,2,0,4,33.33
+2023,Clinical Operations Resumed,6,2,0,4,33.33
+2023,Continuing Limitations,6,2,0,4,33.33
